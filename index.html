@@ -48,13 +48,16 @@ button.sm{padding:8px 12px;border:1px solid var(--line);border-radius:8px;backgr
 </nav>
 <script>
 const L=[
-["One-arm pull-up",1,"Strict pull-up, full range",8,"reps","Dead hang at the bottom, chin over bar. Add reps before load."],
-["One-arm pull-up",2,"Weighted pull-up, about +25% bodyweight",5,"reps","Dip belt or vest. Adjust load so 5 clean reps is hard but doable."],
-["One-arm pull-up",3,"Archer pull-up",5,"reps per side","Rings or wide bar. The straight arm stays long and does little work."],
-["One-arm pull-up",4,"One-arm negative, 5 second lower",3,"reps per side","Control the whole descent. Stop if the elbow or biceps tendon complains."],
-["One-arm pull-up",5,"Weighted pull-up, about +50% bodyweight",3,"reps","Rule of thumb for strength, not a validated cutoff."],
-["One-arm pull-up",6,"Assisted one-arm pull-up (band, strap or light off-hand help)",5,"reps per side","Reduce the assist a little each block."],
-["One-arm pull-up",7,"One-arm pull-up",1,"reps per side","Test fresh, after warm-up. Treat the 3 sets as 3 attempts."],
+["One-arm pull-up",1,"Band-assisted pull-up, 3 bands (about 15 kg assist)",8,"reps","Loop the bands over the bar and put a foot or knee in them. If this is still too hard, add slow lowering reps (5 seconds down) from the top."],
+["One-arm pull-up",2,"Band-assisted pull-up, 2 bands (about 10 kg assist)",8,"reps","Take one band off. Full range: dead hang at the bottom, chin over the bar."],
+["One-arm pull-up",3,"Band-assisted pull-up, 1 band (about 5 kg assist)",8,"reps","Band help is strongest at the bottom, so control the first inches rather than bouncing out of the hang."],
+["One-arm pull-up",4,"Strict pull-up, full range",8,"reps","No band. Dead hang at the bottom, chin over bar. Add reps before load."],
+["One-arm pull-up",5,"Weighted pull-up, about +25% bodyweight",5,"reps","Dip belt or vest. Adjust the load so 5 clean reps is hard but doable."],
+["One-arm pull-up",6,"Archer pull-up",5,"reps per side","Rings or a wide bar. The straight arm stays long and does little work."],
+["One-arm pull-up",7,"One-arm negative, 5 second lower",3,"reps per side","Control the whole descent. Stop if the elbow or biceps tendon complains."],
+["One-arm pull-up",8,"Weighted pull-up, about +50% bodyweight",3,"reps","Rule of thumb for strength, not a validated cutoff."],
+["One-arm pull-up",9,"Assisted one-arm pull-up (band, strap or light off-hand help)",5,"reps per side","Reduce the assist a little each block."],
+["One-arm pull-up",10,"One-arm pull-up",1,"reps per side","Test fresh, after warm-up. Treat the 3 sets as 3 attempts."],
 ["One-arm push-up",1,"Strict push-up, chest to floor",15,"reps","Body in one line. Hands under shoulders."],
 ["One-arm push-up",2,"Archer push-up",6,"reps per side","Straight arm slides out, working arm does most of the load."],
 ["One-arm push-up",3,"Weighted push-up, about +20% bodyweight",8,"reps","Vest or plate on the back."],
@@ -80,10 +83,25 @@ const L=[
 ["Pistol squat",7,"Pistol squat, full",5,"reps per side","Heel flat, full depth, no hand support."]
 ].map(a=>({skill:a[0],step:a[1],name:a[2],target:a[3],unit:a[4],note:a[5]}));
 const SK=[...new Set(L.map(x=>x.skill))];
+const LOADP={
+ "One-arm pull-up|5":{p:.25,t:"added weight"},
+ "One-arm pull-up|8":{p:.5,t:"added weight"},
+ "One-arm push-up|3":{p:.2,t:"added weight in a vest or on the back"},
+ "Pistol squat|1":{p:.1,opt:1,t:"goblet weight, only once 3 x 15 at bodyweight feels easy"},
+ "Pistol squat|2":{p:.1,opt:1,t:"dumbbell in total, only once 10 per side is easy"},
+ "Pistol squat|5":{p:.07,t:"counterweight held out front, reduce it block by block"}
+};
+function loadHint(skill,step,bw){
+ const m=LOADP[skill+"|"+step];if(!m)return"";
+ if(!bw)return"Enter your bodyweight on the Train tab for a load suggestion.";
+ const kg=Math.round(bw*m.p*2)/2;
+ return (m.opt?"Optional load: about ":"Suggested start: about ")+kg+" kg "+m.t+" ("+Math.round(m.p*100)+"% of bodyweight). Adjust so the target is hard but clean."
+}
 const KEY="calisthenics-tracker-v1";
-let S={log:[],cur:{},since:{},pick:[]};
+let S={log:[],cur:{},since:{},pick:[],bw:0,ver:0};
 try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 S.cur=S.cur||{};S.since=S.since||{};S.pick=S.pick||[];
+if((S.ver||0)<2){S.ver=2;const pl=S.log.filter(e=>e.skill==="One-arm pull-up");if(pl.length){pl.forEach(e=>e.step+=3);if(S.cur["One-arm pull-up"])S.cur["One-arm pull-up"]+=3}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -227,11 +245,13 @@ function rTrain(){
  if(S.pick.includes("Freestanding HSPU")&&S.pick.includes("One-arm push-up"))warns.push("Handstand push-ups and one-arm push-ups both load shoulders and triceps. Alternating days often works better.");
  let h=`<div class="card"><h3>Plan a session</h3><div class="mut">Pick today's skills. The app builds the warm-up, work sets and cool-down from your current steps.</div>
  ${SK.map(s=>`<div class="chk"><input type="checkbox" data-pick="${s}" id="pk-${s.replace(/\W/g,"")}" ${S.pick.includes(s)?"checked":""}><span>${s} <span class="mut">(step ${getCur(s)})</span></span></div>`).join("")}
+ <label>Bodyweight (kg), for load suggestions</label><input id="bw" type="number" inputmode="decimal" value="${S.bw||""}">
  <label>How do you feel today?</label><select id="ready"><option value="good">Good, full session</option><option value="low">Tired or sore, lighter session</option></select>
  ${warns.map(w=>`<div class="mut" style="margin-top:8px">${w}</div>`).join("")}
  <button class="pri" id="gen">Build session</button></div><div id="sess"></div>`;
  $("#v-train").innerHTML=h;
  document.querySelectorAll("[data-pick]").forEach(c=>c.onchange=()=>{S.pick=[...document.querySelectorAll("[data-pick]")].filter(x=>x.checked).map(x=>x.dataset.pick);save();const r=$("#ready").value;SESS=null;rTrain();$("#ready").value=r});
+ $("#bw").onchange=()=>{S.bw=parseFloat($("#bw").value)||0;save();if(SESS)rSess()};
  $("#gen").onclick=()=>{if(!S.pick.length){$("#sess").innerHTML='<div class="card mut">Pick at least one skill.</div>';return}SESS=build($("#ready").value);rSess()};
  if(SESS)rSess();
 }
@@ -246,6 +266,7 @@ function rSess(){
  ${b.bal?`<div class="mut">${b.bal}</div>`:""}
  <p><b>${b.sets} x ${b.t.target} ${b.t.unit}</b>, rest ${fmt(b.rest)}. Stop each set 1 to 2 reps before failure.</p>
  <div class="mut">${esc(b.t.note)}</div>
+ ${loadHint(b.skill,b.step,S.bw)?`<div class="mut"><b>${esc(loadHint(b.skill,b.step,S.bw))}</b></div>`:""}
  <label>What you did (${b.t.unit.indexOf("second")>=0?"seconds":"reps"})</label>
  <div class="row">${Array.from({length:b.sets},(_,j)=>`<input id="b${i}-s${j}" type="number" inputmode="numeric" placeholder="Set ${j+1}">`).join("")}</div>
  <div class="row" style="margin-top:6px"><button class="sm" data-rest="${b.rest}">Start rest</button><input id="b${i}-load" type="number" inputmode="decimal" placeholder="Load kg"></div>
