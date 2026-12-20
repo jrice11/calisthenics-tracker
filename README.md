@@ -7,3 +7,5 @@ A single-page, offline-friendly tracker for four skills: one-arm pull-up, one-ar
 - Data is stored in your browser only. Use Export on the Log tab to back it up.
 
 The steps and thresholds are coaching rules of thumb, not research-validated cutoffs.
+
+Warm-up ideas are modelled on the r/bodyweightfitness Recommended Routine and on GMB Fitness's approach of tailoring prep to the day's training. Exercises are listed in my own words.

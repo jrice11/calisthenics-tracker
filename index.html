@@ -216,7 +216,11 @@ function rTools(){
 }
 /* ---------- Session builder ---------- */
 const ORDER=["Freestanding HSPU","One-arm pull-up","One-arm push-up","Pistol squat"];
-const WARM=["Wrist prep: circles and gentle rocking, 1 min","Shoulder circles and arm swings, 10 each","Cat-camel, 8 reps","Scapular pull-ups or push-up plus, 2 x 8","Bodyweight squats and hip openers, 10 each"];
+const WARM_SH=["Shoulder pass-throughs with a band or stick, 8 to 10","Arm circles, forward and back, 10 each way","Shoulder crossing (swing the arms across the chest, then open wide), 10","Wrist prep: circles and rocking on all fours, 10 or more"];
+const WARM_HIP_LITE=["Squat sky reaches, 5 to 10 (hold a support if needed)"];
+const WARM_HIP_FULL=["Squat sky reaches, 5 to 10","Squat stretch: deep hold, elbows pressing knees out, 5 slow breaths","Squat hip opener, one leg at a time, 5 to 10 each side","Floor hip circles, one leg at a time, 5 each way","Frogger stretch, 5 to 10 gentle rocks"];
+const WARM_CORE=["Dead bug, 30 s"];
+const warmup=d=>WARM_SH.concat(d.blocks.some(b=>b.skill==="Pistol squat")?WARM_HIP_FULL:WARM_HIP_LITE,WARM_CORE);
 const SKW={
  "One-arm pull-up":"Dead hang 2 x 20 s, scapular pulls 2 x 8, light slow curls 1 x 15 for the elbows",
  "One-arm push-up":"Incline push-ups 1 x 8, plank with shoulder taps 2 x 10",
@@ -236,7 +240,7 @@ function build(ready){
    ramp:"Ramp set: "+prev.name+", "+ramp+" "+t.unit+(cur>1?" (easy)":" (easy)"),
    bal:k==="Freestanding HSPU"&&cur>=3?"Balance practice first: 5 short attempts, 30 s max each, stop when the line breaks down.":""}
  });
- const mins=6+blocks.reduce((a,b)=>a+4+b.sets*(b.rest/60+0.8),0)+4;
+ const mins=8+blocks.reduce((a,b)=>a+4+b.sets*(b.rest/60+0.8),0)+4;
  return{light,blocks,mins:Math.round(mins/5)*5};
 }
 function rTrain(){
@@ -258,7 +262,7 @@ function rTrain(){
 function rSess(){
  const d=SESS,box=$("#sess");
  let h=`<div class="card" style="position:sticky;top:0;z-index:2"><b>About ${d.mins} min.</b> Rest: <b class="rt">0:00</b>${d.light?'<div class="mut">Lighter day: 2 sets per skill, and it will not count toward moving up.</div>':""}</div>`;
- h+=`<div class="card"><h3>1. General warm-up, about 6 min</h3>${WARM.map(w=>`<div class="mut">${w}</div>`).join("")}</div>`;
+ h+=`<div class="card"><h3>1. General warm-up, about 8 min</h3><div class="mut">Shoulders and wrists every time. Hips and legs get the full routine when pistols are in the session.</div>${warmup(d).map(w=>`<div class="mut">${w}</div>`).join("")}</div>`;
  h+=d.blocks.map((b,i)=>`<div class="card"><h3>${i+2}. ${b.skill}, step ${b.step}</h3>
  <div>${esc(b.t.name)}</div>
  <div class="mut">Warm-up: ${SKW[b.skill]}</div>
