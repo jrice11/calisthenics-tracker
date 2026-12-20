@@ -216,18 +216,16 @@ function rTools(){
 }
 /* ---------- Session builder ---------- */
 const ORDER=["Freestanding HSPU","One-arm pull-up","One-arm push-up","Pistol squat"];
-const WARM_SH=["Shoulder pass-throughs with a band or stick, 8 to 10","Arm circles, forward and back, 10 each way","Shoulder crossing (swing the arms across the chest, then open wide), 10","Wrist prep: circles and rocking on all fours, 10 or more"];
-const WARM_HIP_LITE=["Squat sky reaches, 5 to 10 (hold a support if needed)"];
-const WARM_HIP_FULL=["Squat sky reaches, 5 to 10","Squat stretch: deep hold, elbows pressing knees out, 5 slow breaths","Squat hip opener, one leg at a time, 5 to 10 each side","Floor hip circles, one leg at a time, 5 each way","Frogger stretch, 5 to 10 gentle rocks"];
-const WARM_CORE=["Dead bug, 30 s"];
-const warmup=d=>WARM_SH.concat(d.blocks.some(b=>b.skill==="Pistol squat")?WARM_HIP_FULL:WARM_HIP_LITE,WARM_CORE);
+const PREP=["Wrist circles, 1 min","Wrists, palms down with fingers facing the knees, 1 min","Quadruped twist, 30 s each side","Quadruped spinal circles, 30 s each side","Walk into squat, 1 min","Shoulder pass-throughs with a band or stick, 8 to 10","Arm circles, forward and back, 10 each way"];
+const PREP_HIP=["Squat hip opener, one leg at a time, 5 to 10 each side","Frogger stretch, 5 to 10 gentle rocks"];
+const warmup=d=>PREP.concat(d.blocks.some(b=>b.skill==="Pistol squat")?PREP_HIP:[]);
 const SKW={
  "One-arm pull-up":"Dead hang 2 x 20 s, scapular pulls 2 x 8, light slow curls 1 x 15 for the elbows",
  "One-arm push-up":"Incline push-ups 1 x 8, plank with shoulder taps 2 x 10",
  "Freestanding HSPU":"Wall plank 2 x 20 s, pike shoulder shrugs 2 x 8, wall handstand 2 x 20 s",
  "Pistol squat":"Ankle rocks 10 each side, goblet squat 1 x 8 deep, single-leg balance 2 x 20 s"
 };
-const COOL=["Dead hang or lat stretch, 2 x 30 s","Wrist flexor and extensor stretch, 30 s each","Doorway chest stretch, 30 s","Couch stretch or pigeon, 45 s per side"];
+const COOL=["Kneeling back flexion to prone back extension, 1 min","Kneeling lunge, 30 s each side","Seated clasped-hands extension (reach back and up with straight arms), 1 min","Three-point bridge, 30 s each side"];
 let SESS=null;
 function build(ready){
  const light=ready==="low",sets=light?2:3;
@@ -262,7 +260,7 @@ function rTrain(){
 function rSess(){
  const d=SESS,box=$("#sess");
  let h=`<div class="card" style="position:sticky;top:0;z-index:2"><b>About ${d.mins} min.</b> Rest: <b class="rt">0:00</b>${d.light?'<div class="mut">Lighter day: 2 sets per skill, and it will not count toward moving up.</div>':""}</div>`;
- h+=`<div class="card"><h3>1. General warm-up, about 8 min</h3><div class="mut">Shoulders and wrists every time. Hips and legs get the full routine when pistols are in the session.</div>${warmup(d).map(w=>`<div class="mut">${w}</div>`).join("")}</div>`;
+ h+=`<div class="card"><h3>1. Prepare, about 8 min</h3><div class="mut">Wrists, spine and hips every time. Pistol days add extra hip work.</div>${warmup(d).map(w=>`<div class="mut">${w}</div>`).join("")}</div>`;
  h+=d.blocks.map((b,i)=>`<div class="card"><h3>${i+2}. ${b.skill}, step ${b.step}</h3>
  <div>${esc(b.t.name)}</div>
  <div class="mut">Warm-up: ${SKW[b.skill]}</div>
@@ -277,7 +275,7 @@ function rSess(){
  <div class="row"><div><label>Reps left, last set</label><input id="b${i}-rir" type="number" inputmode="numeric" min="0" value="1"></div></div>
  <div class="chk"><input id="b${i}-form" type="checkbox" checked><span>Form stayed clean</span></div>
  <div class="chk"><input id="b${i}-pain" type="checkbox"><span>Joint pain (elbow, shoulder, wrist, knee)</span></div></div>`).join("");
- h+=`<div class="card"><h3>${d.blocks.length+2}. Cool-down, about 4 min</h3>${COOL.map(w=>`<div class="mut">${w}</div>`).join("")}${d.blocks.some(b=>b.skill==="Pistol squat")?'<div class="mut">Calf and ankle stretch, 45 s per side</div>':""}</div>`;
+ h+=`<div class="card"><h3>${d.blocks.length+2}. Cool-down, about 5 min</h3><div class="mut">Slow, easy range. Stop short of pain.</div>${COOL.map(w=>`<div class="mut">${w}</div>`).join("")}${d.blocks.some(b=>b.skill==="Pistol squat")?'<div class="mut">Calf and ankle stretch, 45 s per side</div>':""}</div>`;
  h+=`<button class="pri" id="fin">Finish and log session</button><div id="res"></div>`;
  box.innerHTML=h;
  document.querySelectorAll("[data-rest]").forEach(b=>b.onclick=()=>startRest(+b.dataset.rest));

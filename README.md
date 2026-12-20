@@ -8,4 +8,4 @@ A single-page, offline-friendly tracker for four skills: one-arm pull-up, one-ar
 
 The steps and thresholds are coaching rules of thumb, not research-validated cutoffs.
 
-Warm-up ideas are modelled on the r/bodyweightfitness Recommended Routine and on GMB Fitness's approach of tailoring prep to the day's training. Exercises are listed in my own words.
+The Prepare and cool-down blocks are modelled on the structure of GMB Fitness's Elements sessions. Exercises are listed in my own words.
